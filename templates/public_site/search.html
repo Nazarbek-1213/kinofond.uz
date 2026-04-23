@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Qidiruv — KinoFond{% endblock %}
+{% block content %}
+<div class="page-container">
+  <h1 class="page-title">Qidiruv{% if query %}: "{{ query }}"{% endif %}</h1>
+  <form action="{% url 'public_site:search' %}" method="GET" class="search-form-big">
+    <input type="text" name="q" value="{{ query }}" placeholder="Film nomini kiriting..." class="search-input-big">
+    <button type="submit" class="btn-primary">Qidirish</button>
+  </form>
+  {% if query %}
+  <div class="movie-grid">
+    {% for movie in movies %}
+    <div class="movie-card">
+      <a href="{% url 'public_site:movie_detail' movie.pk %}">
+        <div class="movie-poster">
+          {% if movie.poster %}<img src="{{ movie.poster.url }}" alt="{{ movie.title }}" loading="lazy">
+          {% else %}<div class="movie-poster-placeholder"><span>{{ movie.title|first }}</span></div>{% endif %}
+          <div class="movie-overlay"><span class="play-btn">&#9654;</span></div>
+        </div>
+        <div class="movie-info">
+          <h3 class="movie-title">{{ movie.title }}</h3>
+          <div class="movie-meta"><span>{{ movie.release_year }}</span><span>&#9733; {{ movie.rating|floatformat:1 }}</span></div>
+        </div>
+      </a>
+    </div>
+    {% empty %}
+    <p class="empty-msg">Natija topilmadi</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.title }} — KinoFond{% endblock %}
+{% block content %}
+<div class="page-container news-detail-layout">
+  <div class="news-detail-main">
+    <a href="{% url 'public_site:news_list' %}" class="back-link">&larr; Yangiliklar</a>
+    {% if item.thumbnail %}<img src="{{ item.thumbnail.url }}" alt="{{ item.title }}" class="news-detail-img">{% endif %}
+    <div class="news-detail-header">
+      <p class="news-date">{{ item.created_at|date:"d F Y" }}</p>
+      <h1>{{ item.title }}</h1>
+    </div>
+    <div class="news-detail-content">{{ item.content|linebreaks }}</div>
+    {% if item.document %}
+    <div class="document-section">
+      <h3>&#128196; Hujjat</h3>
+      <a href="{{ item.document.url }}" class="btn-download" target="_blank" download>
+        Hujjatni yuklab olish
+      </a>
+    </div>
+    {% endif %}
+  </div>
+  <aside class="news-sidebar">
+    <h3>Boshqa yangiliklar</h3>
+    {% for r in related %}
+    <a href="{% url 'public_site:news_detail' r.pk %}" class="news-sidebar-item">
+      <p class="news-date">{{ r.created_at|date:"d.m.Y" }}</p>
+      <p>{{ r.title }}</p>
+    </a>
+    {% endfor %}
+  </aside>
+</div>
+{% endblock %}

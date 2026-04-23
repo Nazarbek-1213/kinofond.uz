@@ -1,0 +1,47 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Janrlar — Dashboard{% endblock %}
+{% block nav_genres %}active{% endblock %}
+{% block page_title %}Janrlar{% endblock %}
+{% block content %}
+<div class="dash-grid-2">
+  <div class="dash-card">
+    <div class="dash-card-header"><h3>Janr Qo'shish</h3></div>
+    <form method="POST" action="{% url 'dashboard:genre_create' %}">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Janr nomi</label>
+        <input type="text" name="name" class="form-input" placeholder="Masalan: Drama" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Slug</label>
+        <input type="text" name="slug" class="form-input" placeholder="Masalan: drama" required>
+      </div>
+      <button type="submit" class="btn-dash-primary">Qo'shish</button>
+    </form>
+  </div>
+  <div class="dash-card">
+    <div class="dash-card-header"><h3>Barcha Janrlar</h3></div>
+    <table class="dash-table">
+      <thead><tr><th>Janr</th><th>Slug</th><th>Filmlar</th><th></th></tr></thead>
+      <tbody>
+        {% for genre in genres %}
+        <tr>
+          <td>{{ genre.name }}</td>
+          <td>{{ genre.slug }}</td>
+          <td>{{ genre.movie_count }}</td>
+          <td>
+            <form method="POST" action="{% url 'dashboard:genre_delete' genre.pk %}" style="display:inline"
+              onsubmit="return confirm('O\'chirishni tasdiqlaysizmi?')">
+              {% csrf_token %}
+              <button type="submit" class="btn-sm red">O'chirish</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="empty-row">Janr yo'q</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Dashboard — KinoFond{% endblock %}</title>
+{% load static %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% block extra_head %}{% endblock %}
+</head>
+<body class="dashboard-body">
+
+<div class="dash-layout">
+  <!-- SIDEBAR -->
+  <aside class="dash-sidebar">
+    <div class="dash-logo">
+      <a href="{% url 'dashboard:home' %}">KINO<span>FOND</span></a>
+      <p>Admin Panel</p>
+    </div>
+    <nav class="dash-nav">
+      <a href="{% url 'dashboard:home' %}" class="dash-nav-link {% block nav_home %}{% endblock %}">
+        <span class="nav-icon">&#9632;</span> Dashboard
+      </a>
+      <div class="nav-group-label">KONTENT</div>
+      <a href="{% url 'dashboard:movie_list' %}" class="dash-nav-link {% block nav_movies %}{% endblock %}">
+        <span class="nav-icon">&#9654;</span> Filmlar
+      </a>
+      <a href="{% url 'dashboard:genre_list' %}" class="dash-nav-link {% block nav_genres %}{% endblock %}">
+        <span class="nav-icon">&#9670;</span> Janrlar
+      </a>
+      <a href="{% url 'dashboard:person_list' %}" class="dash-nav-link {% block nav_persons %}{% endblock %}">
+        <span class="nav-icon">&#9786;</span> Shaxslar
+      </a>
+      <a href="{% url 'dashboard:news_list' %}" class="dash-nav-link {% block nav_news %}{% endblock %}">
+        <span class="nav-icon">&#9997;</span> Yangiliklar
+      </a>
+      <div class="nav-group-label">REKLAMA</div>
+      <a href="{% url 'dashboard:ad_list' %}" class="dash-nav-link {% block nav_ads %}{% endblock %}">
+        <span class="nav-icon">&#9741;</span> Reklamalar
+      </a>
+      <div class="nav-group-label">FOYDALANUVCHI</div>
+      <a href="{% url 'dashboard:user_list' %}" class="dash-nav-link {% block nav_users %}{% endblock %}">
+        <span class="nav-icon">&#9936;</span> Foydalanuvchilar
+      </a>
+      <a href="{% url 'dashboard:analytics' %}" class="dash-nav-link {% block nav_analytics %}{% endblock %}">
+        <span class="nav-icon">&#9636;</span> Analitika
+      </a>
+      <div class="nav-divider"></div>
+      <a href="{% url 'public_site:home' %}" class="dash-nav-link">
+        <span class="nav-icon">&#8962;</span> Saytga o'tish
+      </a>
+      <a href="{% url 'public_site:logout' %}" class="dash-nav-link danger">
+        <span class="nav-icon">&#8594;</span> Chiqish
+      </a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="dash-main">
+    <header class="dash-header">
+      <div class="dash-header-left">
+        <button class="sidebar-toggle" onclick="toggleSidebar()">&#9776;</button>
+        <h1 class="dash-page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+      </div>
+      <div class="dash-header-right">
+        <span class="dash-user">{{ request.user.username }}</span>
+        <span class="dash-badge">Admin</span>
+      </div>
+    </header>
+
+    {% if messages %}
+    <div class="dash-messages">
+      {% for msg in messages %}
+      <div class="dash-alert dash-alert-{{ msg.tags }}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="dash-content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

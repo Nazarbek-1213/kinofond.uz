@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Profil — KinoFond{% endblock %}
+{% block content %}
+<div class="page-container">
+  <div class="profile-header">
+    {% if user.avatar %}<img src="{{ user.avatar.url }}" class="profile-avatar" alt="Avatar">
+    {% else %}<div class="profile-avatar-placeholder">{{ user.username|first|upper }}</div>{% endif %}
+    <div>
+      <h1>{{ user.username }}</h1>
+      <p>{{ user.email }}</p>
+      <span class="role-badge role-{{ user.role }}">{{ user.role }}</span>
+    </div>
+  </div>
+  <div class="profile-stats">
+    <div class="stat-box"><span>{{ user_favs.count }}</span><p>Sevimli</p></div>
+    <div class="stat-box"><span>{{ user_ratings.count }}</span><p>Baholar</p></div>
+  </div>
+  <section class="detail-section">
+    <h2>Baholangan filmlar</h2>
+    <div class="movie-grid small">
+      {% for r in user_ratings %}
+      <a href="{% url 'public_site:movie_detail' r.movie.pk %}" class="movie-card mini">
+        {% if r.movie.poster %}<img src="{{ r.movie.poster.url }}" alt="{{ r.movie.title }}">
+        {% else %}<div class="movie-poster-placeholder">{{ r.movie.title|first }}</div>{% endif %}
+        <p>{{ r.movie.title }}</p>
+        <small>Baho: {{ r.rating }}/5</small>
+      </a>
+      {% empty %}<p class="empty-msg">Hali film baholanmagan</p>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

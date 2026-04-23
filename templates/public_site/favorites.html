@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Sevimlilar — KinoFond{% endblock %}
+{% block content %}
+<div class="page-container">
+  <h1 class="page-title">&#10084; Sevimli Filmlarim</h1>
+  <div class="movie-grid">
+    {% for fav in favorites %}
+    <div class="movie-card">
+      <a href="{% url 'public_site:movie_detail' fav.movie.pk %}">
+        <div class="movie-poster">
+          {% if fav.movie.poster %}<img src="{{ fav.movie.poster.url }}" alt="{{ fav.movie.title }}" loading="lazy">
+          {% else %}<div class="movie-poster-placeholder"><span>{{ fav.movie.title|first }}</span></div>{% endif %}
+          <div class="movie-overlay"><span class="play-btn">&#9654;</span></div>
+        </div>
+        <div class="movie-info">
+          <h3 class="movie-title">{{ fav.movie.title }}</h3>
+          <div class="movie-meta"><span>{{ fav.movie.release_year }}</span><span>&#9733; {{ fav.movie.rating|floatformat:1 }}</span></div>
+        </div>
+      </a>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+      <p>Hali sevimli filmlar yo'q</p>
+      <a href="{% url 'public_site:home' %}" class="btn-primary">Filmlarni ko'rish</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

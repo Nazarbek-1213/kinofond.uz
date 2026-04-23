@@ -1,0 +1,42 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Reklamalar — Dashboard{% endblock %}
+{% block nav_ads %}active{% endblock %}
+{% block page_title %}Reklamalar Boshqaruvi{% endblock %}
+{% block content %}
+<div class="dash-card-header standalone">
+  <div></div>
+  <a href="{% url 'dashboard:ad_create' %}" class="btn-dash-primary">+ Reklama Qo'shish</a>
+</div>
+<div class="dash-card">
+  <table class="dash-table">
+    <thead><tr><th>Rasm</th><th>Nomi</th><th>Pozitsiya</th><th>Holat</th><th>Bosishlar</th><th>Amallar</th></tr></thead>
+    <tbody>
+      {% for ad in ads %}
+      <tr>
+        <td><img src="{{ ad.image.url }}" alt="{{ ad.title }}" class="table-thumb"></td>
+        <td>{{ ad.title }}</td>
+        <td><span class="badge badge-info">{{ ad.get_position_display }}</span></td>
+        <td>
+          {% if ad.is_active %}<span class="badge badge-published">Faol</span>
+          {% else %}<span class="badge badge-draft">Nofaol</span>{% endif %}
+        </td>
+        <td>{{ ad.clicks }}</td>
+        <td class="table-actions">
+          <a href="{% url 'dashboard:ad_toggle' ad.pk %}" class="btn-sm">
+            {% if ad.is_active %}To'xtatish{% else %}Faollashtirish{% endif %}
+          </a>
+          <a href="{% url 'dashboard:ad_edit' ad.pk %}" class="btn-sm blue">Tahrirlash</a>
+          <form method="POST" action="{% url 'dashboard:ad_delete' ad.pk %}" style="display:inline"
+            onsubmit="return confirm('O\'chirishni tasdiqlaysizmi?')">
+            {% csrf_token %}
+            <button type="submit" class="btn-sm red">O'chirish</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty-row">Reklama yo'q</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

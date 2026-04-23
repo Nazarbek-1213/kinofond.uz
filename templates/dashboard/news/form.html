@@ -1,0 +1,23 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}{{ title }} — Dashboard{% endblock %}
+{% block nav_news %}active{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="dash-card form-card">
+  <a href="{% url 'dashboard:news_list' %}" class="back-link">&larr; Yangiliklar</a>
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="form-group">
+      <label class="form-label">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}<p class="field-error">{{ field.errors.0 }}</p>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="form-actions">
+      <button type="submit" class="btn-dash-primary">Saqlash</button>
+      <a href="{% url 'dashboard:news_list' %}" class="btn-dash-cancel">Bekor qilish</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

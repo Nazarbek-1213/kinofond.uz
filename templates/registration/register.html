@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Ro'yxat — KinoFond{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">KINO<span>FOND</span></div>
+    <h2>Ro'yxatdan o'tish</h2>
+    <form method="POST">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="form-group">
+        <label>{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<p class="field-error">{{ field.errors.0 }}</p>{% endif %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn-primary full">Ro'yxatdan o'tish</button>
+    </form>
+    <p class="auth-switch">Akkaunt bormi? <a href="{% url 'public_site:login' %}">Kirish</a></p>
+  </div>
+</div>
+{% endblock %}

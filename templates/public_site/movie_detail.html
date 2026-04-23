@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ movie.title }} — KinoFond{% endblock %}
+
+{% block content %}
+<div class="movie-detail">
+  <div class="movie-detail-hero" {% if movie.poster %}style="background-image: url('{{ movie.poster.url }}')"{% endif %}>
+    <div class="movie-detail-overlay"></div>
+    <div class="movie-detail-info">
+      <div class="movie-genres-tags">
+        {% for genre in movie.genres.all %}
+        <a href="{% url 'public_site:genre_movies' genre.slug %}" class="genre-tag small">{{ genre.name }}</a>
+        {% endfor %}
+      </div>
+      <h1 class="movie-detail-title">{{ movie.title }}</h1>
+      <div class="movie-detail-meta">
+        <span>{{ movie.release_year }}</span>
+        <span>{{ movie.duration }} daqiqa</span>
+        <span class="star-rating-display">&#9733; {{ movie.rating|floatformat:1 }}</span>
+        <span>{{ movie.views_count }} marta ko'rilgan</span>
+      </div>
+      <p class="movie-detail-desc">{{ movie.description|truncatewords:40 }}</p>
+      <div class="movie-actions">
+        <button class="btn-play" onclick="scrollToPlayer()">&#9654; Ko'rish</button>
+        {% if user.is_authenticated %}
+        <button class="btn-favorite {% if is_favorite %}active{% endif %}" id="fav-btn" onclick="toggleFavorite({{ movie.pk }})">
+          {% if is_favorite %}&#10084;{% else %}&#9825;{% endif %} Sevimlilar
+        </button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="movie-detail-body">
+    <div class="movie-detail-main">
+
+      <!-- VIDEO PLAYER -->
+      <section class="player-section" id="player-section">
+        {% if player_ad %}
+        <div class="ad-banner small" onclick="trackAdClick({{ player_ad.id }})">
+          <a href="{{ player_ad.redirect_url }}" target="_blank">
+            <img src="{{ player_ad.image.url }}" alt="{{ player_ad.title }}">
+          </a>
+        </div>
+        {% endif %}
+        <div class="video-player-wrapper">
+          {% if movie.video_url %}
+          <iframe id="video-player" src="{{ movie.video_url }}" allowfullscreen frameborder="0"
+            allow="autoplay; encrypted-media" onload="trackPlay()"></iframe>
+          {% elif movie.video %}
+          <video id="video-player" controls poster="{% if movie.poster %}{{ movie.poster.url }}{% endif %}"
+            onplay="trackPlay()">
+            <source src="{{ movie.video.url }}" type="video/mp4">
+            Brauzeringiz videoni qo'llab-quvvatlamaydi.
+          </video>
+          {% else %}
+          <div class="no-video">
+            <span>&#9654;</span>
+            <p>Video hozircha mavjud emas</p>
+          </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- FULL DESCRIPTION -->
+      <section class="detail-section">
+        <h2>Film haqida</h2>
+        <p>{{ movie.description }}</p>
+      </section>
+
+      <!-- CAST -->
+      {% if directors %}
+      <section class="detail-section">
+        <h2>Rejissor</h2>
+        <div class="person-list">
+          {% for mp in directors %}
+          <div class="person-card">
+            {% if mp.person.photo %}
+            <img src="{{ mp.person.photo.url }}" alt="{{ mp.person.full_name }}">
+            {% else %}
+            <div class="person-avatar">{{ mp.person.full_name|first }}</div>
+            {% endif %}
+            <span>{{ mp.person.full_name }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      {% if actors %}
+      <section class="detail-section">
+        <h2>Aktyorlar</h2>
+        <div class="person-list">
+          {% for mp in actors %}
+          <div class="person-card">
+            {% if mp.person.photo %}
+            <img src="{{ mp.person.photo.url }}" alt="{{ mp.person.full_name }}">
+            {% else %}
+            <div class="person-avatar">{{ mp.person.full_name|first }}</div>
+            {% endif %}
+            <span>{{ mp.person.full_name }}</span>
+            {% if mp.character_name %}<small>{{ mp.character_name }}</small>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- RATING -->
+      {% if user.is_authenticated %}
+      <section class="detail-section rating-section">
+        <h2>Baho bering</h2>
+        <form method="POST">
+          {% csrf_token %}
+          <div class="star-picker" id="star-picker">
+            {% for i in "12345" %}
+            <span class="star {% if user_rating and user_rating.rating >= forloop.counter %}active{% endif %}"
+              data-val="{{ forloop.counter }}" onclick="setRating({{ forloop.counter }})">&#9733;</span>
+            {% endfor %}
+          </div>
+          <input type="hidden" name="rating" id="rating-input" value="{{ user_rating.rating|default:'' }}">
+          <button type="submit" class="btn-primary">Saqlash</button>
+          {% if user_rating %}<p class="current-rating">Sizning bahoyingiz: {{ user_rating.rating }}/5</p>{% endif %}
+        </form>
+      </section>
+      {% endif %}
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="movie-detail-sidebar">
+      {% if sidebar_ad %}
+      <div class="ad-sidebar" onclick="trackAdClick({{ sidebar_ad.id }})">
+        <a href="{{ sidebar_ad.redirect_url }}" target="_blank">
+          <img src="{{ sidebar_ad.image.url }}" alt="{{ sidebar_ad.title }}">
+        </a>
+      </div>
+      {% endif %}
+
+      {% if related %}
+      <div class="sidebar-section">
+        <h3>O'xshash filmlar</h3>
+        {% for rm in related %}
+        <a href="{% url 'public_site:movie_detail' rm.pk %}" class="sidebar-movie">
+          {% if rm.poster %}
+          <img src="{{ rm.poster.url }}" alt="{{ rm.title }}">
+          {% else %}
+          <div class="sidebar-movie-placeholder">{{ rm.title|first }}</div>
+          {% endif %}
+          <div>
+            <p>{{ rm.title }}</p>
+            <small>{{ rm.release_year }} &bull; &#9733; {{ rm.rating|floatformat:1 }}</small>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+var playTracked = false;
+function trackPlay() {
+  if (!playTracked) {
+    playTracked = true;
+    fetch('/analytics/play/{{ movie.pk }}/', {method:'POST', headers:{'X-CSRFToken':'{{ csrf_token }}'}});
+  }
+}
+function trackAdClick(adId) {
+  fetch('/analytics/ad-click/' + adId + '/', {method:'POST', headers:{'X-CSRFToken':'{{ csrf_token }}'}});
+}
+function scrollToPlayer() {
+  document.getElementById('player-section').scrollIntoView({behavior:'smooth'});
+}
+function toggleFavorite(movieId) {
+  fetch('/movie/' + movieId + '/favorite/', {method:'POST', headers:{'X-CSRFToken':'{{ csrf_token }}'}})
+    .then(r=>r.json()).then(data=>{
+      var btn = document.getElementById('fav-btn');
+      if (data.status === 'added') { btn.innerHTML = '&#10084; Sevimlilar'; btn.classList.add('active'); }
+      else { btn.innerHTML = '&#9825; Sevimlilar'; btn.classList.remove('active'); }
+    });
+}
+function setRating(val) {
+  document.getElementById('rating-input').value = val;
+  var stars = document.querySelectorAll('.star');
+  stars.forEach((s,i) => { s.classList.toggle('active', i < val); });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Foydalanuvchilar — Dashboard{% endblock %}
+{% block nav_users %}active{% endblock %}
+{% block page_title %}Foydalanuvchilar{% endblock %}
+{% block content %}
+<div class="dash-card">
+  <div class="dash-card-header">
+    <div class="filter-tabs">
+      <a href="{% url 'dashboard:user_list' %}" class="filter-tab {% if not role_filter %}active{% endif %}">Barchasi</a>
+      <a href="?role=admin" class="filter-tab {% if role_filter == 'admin' %}active{% endif %}">Adminlar</a>
+      <a href="?role=user" class="filter-tab {% if role_filter == 'user' %}active{% endif %}">Foydalanuvchilar</a>
+    </div>
+  </div>
+  <table class="dash-table">
+    <thead><tr><th>Foydalanuvchi</th><th>Email</th><th>Rol</th><th>Qo'shildi</th><th>Amallar</th></tr></thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>
+          {% if u.avatar %}<img src="{{ u.avatar.url }}" class="table-thumb round" alt="">{% endif %}
+          <strong>{{ u.username }}</strong>
+        </td>
+        <td>{{ u.email }}</td>
+        <td><span class="badge badge-{{ u.role }}">{{ u.role }}</span></td>
+        <td>{{ u.date_joined|date:"d.m.Y" }}</td>
+        <td>
+          {% if u.pk != request.user.pk %}
+          <form method="POST" action="{% url 'dashboard:user_toggle_admin' u.pk %}" style="display:inline">
+            {% csrf_token %}
+            <button type="submit" class="btn-sm">
+              {% if u.role == 'admin' %}Admin olish{% else %}Admin qilish{% endif %}
+            </button>
+          </form>
+          {% else %}
+          <span class="text-muted">Sen</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="empty-row">Foydalanuvchi yo'q</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

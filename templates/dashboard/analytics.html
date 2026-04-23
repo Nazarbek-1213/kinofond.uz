@@ -1,0 +1,119 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Analitika — Dashboard{% endblock %}
+{% block nav_analytics %}active{% endblock %}
+{% block page_title %}Analitika{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- FILTERS -->
+<div class="dash-card filter-card">
+  <form method="GET" class="filter-form">
+    <div class="filter-row">
+      <div class="form-group">
+        <label class="form-label">Boshlanish sanasi</label>
+        <input type="date" name="from_date" value="{{ from_date }}" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tugash sanasi</label>
+        <input type="date" name="to_date" value="{{ to_date }}" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Film</label>
+        <select name="movie_id" class="form-select">
+          <option value="">Barcha filmlar</option>
+          {% for movie in all_movies %}
+          <option value="{{ movie.pk }}" {% if movie_id == movie.pk|stringformat:"s" %}selected{% endif %}>{{ movie.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group form-group-btn">
+        <button type="submit" class="btn-dash-primary">Filtrlash</button>
+        <a href="{% url 'dashboard:analytics' %}" class="btn-dash-cancel">Tozalash</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- STAT CARDS -->
+<div class="stat-cards">
+  <div class="stat-card blue">
+    <div class="stat-icon">&#128065;</div>
+    <div class="stat-info">
+      <p class="stat-label">Ko'rishlar</p>
+      <p class="stat-value">{{ total_views }}</p>
+    </div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon">&#9654;</div>
+    <div class="stat-info">
+      <p class="stat-label">Ijrolar</p>
+      <p class="stat-value">{{ total_plays }}</p>
+    </div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-icon">&#9741;</div>
+    <div class="stat-info">
+      <p class="stat-label">Reklama bosishlari</p>
+      <p class="stat-value">{{ total_ad_clicks }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="dash-grid-2">
+  <div class="dash-card">
+    <div class="dash-card-header"><h3>Kunlik Ko'rishlar (30 kun)</h3></div>
+    <canvas id="analyticsChart" height="120"></canvas>
+  </div>
+  <div class="dash-card">
+    <div class="dash-card-header"><h3>Top Ko'rilgan Filmlar</h3></div>
+    <table class="dash-table">
+      <thead><tr><th>#</th><th>Film</th><th>Ko'rishlar</th></tr></thead>
+      <tbody>
+        {% for item in top_movies %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ item.movie__title|truncatechars:30 }}</td>
+          <td>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar" style="width:{{ item.count }}px; max-width:100px"></div>
+              <span>{{ item.count }}</span>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const ctx = document.getElementById('analyticsChart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: {{ chart_labels|safe }},
+    datasets: [{
+      label: "Ko'rishlar",
+      data: {{ chart_data|safe }},
+      backgroundColor: 'rgba(229,9,20,0.7)',
+      borderColor: '#e50914',
+      borderWidth: 1,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#ccc' } } },
+    scales: {
+      x: { ticks: { color: '#888' }, grid: { color: '#333' } },
+      y: { ticks: { color: '#888' }, grid: { color: '#333' } }
+    }
+  }
+});
+</script>
+{% endblock %}

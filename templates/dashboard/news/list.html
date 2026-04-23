@@ -1,0 +1,35 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Yangiliklar — Dashboard{% endblock %}
+{% block nav_news %}active{% endblock %}
+{% block page_title %}Yangiliklar Boshqaruvi{% endblock %}
+{% block content %}
+<div class="dash-card-header standalone">
+  <div></div>
+  <a href="{% url 'dashboard:news_create' %}" class="btn-dash-primary">+ Yangilik Qo'shish</a>
+</div>
+<div class="dash-card">
+  <table class="dash-table">
+    <thead><tr><th>Sarlavha</th><th>Holat</th><th>Hujjat</th><th>Sana</th><th>Amallar</th></tr></thead>
+    <tbody>
+      {% for item in news %}
+      <tr>
+        <td><strong>{{ item.title|truncatechars:50 }}</strong></td>
+        <td>{% if item.is_published %}<span class="badge badge-published">Nashr</span>{% else %}<span class="badge badge-draft">Qoralama</span>{% endif %}</td>
+        <td>{% if item.document %}<a href="{{ item.document.url }}" target="_blank" class="doc-link">&#128196;</a>{% else %}—{% endif %}</td>
+        <td>{{ item.created_at|date:"d.m.Y" }}</td>
+        <td class="table-actions">
+          <a href="{% url 'dashboard:news_edit' item.pk %}" class="btn-sm blue">Tahrirlash</a>
+          <form method="POST" action="{% url 'dashboard:news_delete' item.pk %}" style="display:inline"
+            onsubmit="return confirm('O\'chirishni tasdiqlaysizmi?')">
+            {% csrf_token %}
+            <button type="submit" class="btn-sm red">O'chirish</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="empty-row">Yangilik yo'q</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

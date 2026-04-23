@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Janrlar — KinoFond{% endblock %}
+{% block content %}
+<div class="page-container">
+  <h1 class="page-title">Barcha Janrlar</h1>
+  <div class="genre-grid">
+    {% for genre in genres %}
+    <a href="{% url 'public_site:genre_movies' genre.slug %}" class="genre-card">
+      <span>{{ genre.name }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

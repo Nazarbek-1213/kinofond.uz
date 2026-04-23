@@ -1,0 +1,59 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}{{ title }} — Dashboard{% endblock %}
+{% block nav_movies %}active{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="dash-card form-card">
+  <a href="{% url 'dashboard:movie_list' %}" class="back-link">&larr; Filmlar ro'yxati</a>
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="form-col">
+        {% for field in form %}
+          {% if field.name != 'genre_ids' %}
+          <div class="form-group">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<p class="field-error">{{ field.errors.0 }}</p>{% endif %}
+            {% if field.help_text %}<p class="field-help">{{ field.help_text }}</p>{% endif %}
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <div class="form-col">
+        <div class="form-group">
+          <label class="form-label">Janrlar</label>
+          <div class="genre-checkboxes">
+            {% for genre in genres %}
+            <label class="checkbox-label">
+              <input type="checkbox" name="genre_ids" value="{{ genre.pk }}"
+                {% if genre in selected_genres %}checked{% endif %}>
+              {{ genre.name }}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        {% if movie and movie.poster %}
+        <div class="form-group">
+          <label class="form-label">Joriy poster</label>
+          <img src="{{ movie.poster.url }}" alt="{{ movie.title }}" class="preview-img">
+        </div>
+        {% endif %}
+
+        {% if movie and movie.video %}
+        <div class="form-group">
+          <label class="form-label">Video fayl yuklangan ✓</label>
+          <p class="field-help">Yangi fayl yuklasangiz, almashtiradi.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn-dash-primary">&#10003; Saqlash</button>
+      <a href="{% url 'dashboard:movie_list' %}" class="btn-dash-cancel">Bekor qilish</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

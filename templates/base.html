@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}KinoFond{% endblock %}</title>
+{% load static %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/main.css' %}">
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="{% url 'public_site:home' %}" class="nav-logo">KINO<span>FOND</span></a>
+    <div class="nav-search">
+      <form action="{% url 'public_site:search' %}" method="GET">
+        <input type="text" name="q" placeholder="Film qidirish..." class="search-input" value="{{ request.GET.q }}">
+        <button type="submit" class="search-btn">&#9906;</button>
+      </form>
+    </div>
+    <div class="nav-links">
+      <a href="{% url 'public_site:home' %}">Bosh sahifa</a>
+      <a href="{% url 'public_site:genres' %}">Janrlar</a>
+      <a href="{% url 'public_site:news_list' %}">Yangiliklar</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'public_site:favorites' %}">&#10084; Sevimlilar</a>
+        <div class="nav-user">
+          <span class="nav-username">{{ user.username }}</span>
+          <div class="nav-dropdown">
+            <a href="{% url 'public_site:profile' %}">Profil</a>
+            {% if user.is_admin_user %}
+            <a href="{% url 'dashboard:home' %}">Dashboard</a>
+            {% endif %}
+            <a href="{% url 'public_site:logout' %}">Chiqish</a>
+          </div>
+        </div>
+      {% else %}
+        <a href="{% url 'public_site:login' %}" class="btn-login">Kirish</a>
+        <a href="{% url 'public_site:register' %}" class="btn-register">Ro'yxat</a>
+      {% endif %}
+    </div>
+    <button class="nav-toggle" onclick="toggleNav()">&#9776;</button>
+  </div>
+</nav>
+
+{% if messages %}
+<div class="messages-container">
+  {% for msg in messages %}
+  <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-brand">
+      <h3>KINO<span>FOND</span></h3>
+      <p>O'zbek kinosi davlat platforma</p>
+    </div>
+    <div class="footer-links">
+      <h4>Navigatsiya</h4>
+      <a href="{% url 'public_site:home' %}">Bosh sahifa</a>
+      <a href="{% url 'public_site:genres' %}">Janrlar</a>
+      <a href="{% url 'public_site:news_list' %}">Yangiliklar</a>
+    </div>
+    <div class="footer-genres">
+      <h4>Janrlar</h4>
+      {% for genre in all_genres %}
+      <a href="{% url 'public_site:genre_movies' genre.slug %}">{{ genre.name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2025 KinoFond — O'zbek Kinematografiya Davlat Fondi</p>
+  </div>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

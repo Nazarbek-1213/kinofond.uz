@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Yangiliklar — KinoFond{% endblock %}
+{% block content %}
+<div class="page-container">
+  <h1 class="page-title">Rasmiy Yangiliklar</h1>
+  <div class="news-full-grid">
+    {% for item in news %}
+    <a href="{% url 'public_site:news_detail' item.pk %}" class="news-card-big">
+      {% if item.thumbnail %}<img src="{{ item.thumbnail.url }}" alt="{{ item.title }}" class="news-big-img">
+      {% else %}<div class="news-big-img-placeholder"></div>{% endif %}
+      <div class="news-card-body">
+        <p class="news-date">{{ item.created_at|date:"d.m.Y" }}</p>
+        <h2>{{ item.title }}</h2>
+        <p>{{ item.content|truncatewords:30 }}</p>
+        {% if item.document %}<span class="doc-badge">&#128196; Hujjat mavjud</span>{% endif %}
+        <span class="read-more">O'qish &rarr;</span>
+      </div>
+    </a>
+    {% empty %}
+    <p class="empty-msg">Yangiliklar yo'q</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

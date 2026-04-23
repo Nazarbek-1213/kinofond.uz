@@ -1,0 +1,26 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Shaxslar — Dashboard{% endblock %}
+{% block nav_persons %}active{% endblock %}
+{% block page_title %}Shaxslar{% endblock %}
+{% block content %}
+<div class="dash-card-header standalone">
+  <div></div>
+  <a href="{% url 'dashboard:person_create' %}" class="btn-dash-primary">+ Shaxs Qo'shish</a>
+</div>
+<div class="dash-card">
+  <table class="dash-table">
+    <thead><tr><th>Foto</th><th>Ismi</th><th>Bio</th></tr></thead>
+    <tbody>
+      {% for person in persons %}
+      <tr>
+        <td>{% if person.photo %}<img src="{{ person.photo.url }}" class="table-thumb round" alt="">{% else %}<div class="table-thumb-placeholder round">{{ person.full_name|first }}</div>{% endif %}</td>
+        <td>{{ person.full_name }}</td>
+        <td>{{ person.bio|truncatechars:60 }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3" class="empty-row">Shaxs yo'q</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}KinoFond — Bosh Sahifa{% endblock %}
+
+{% block content %}
+
+{% if top_ad %}
+<div class="ad-banner" onclick="trackAdClick({{ top_ad.id }})">
+  <a href="{{ top_ad.redirect_url }}" target="_blank" rel="noopener">
+    <img src="{{ top_ad.image.url }}" alt="{{ top_ad.title }}" class="ad-image">
+  </a>
+</div>
+{% endif %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-tag">O'ZBEK KINOSI</div>
+    <h1 class="hero-title">Eng Yaxshi Filmlarni<br><span>Bir Joyda Topping</span></h1>
+    <p class="hero-sub">Davlat tavsiya etgan kinolar, rasmiy yangiliklar va hujjatlar</p>
+    <div class="hero-actions">
+      <a href="{% url 'public_site:genres' %}" class="btn-primary">Filmlarni Ko'rish</a>
+      <a href="{% url 'public_site:news_list' %}" class="btn-outline">Yangiliklar</a>
+    </div>
+  </div>
+  <div class="hero-overlay"></div>
+</section>
+
+<!-- TRENDING -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title"><span class="line"></span> Trend Filmlar</h2>
+    <a href="{% url 'public_site:search' %}" class="see-all">Barchasi &rarr;</a>
+  </div>
+  <div class="movie-grid">
+    {% for movie in trending %}
+    <div class="movie-card">
+      <a href="{% url 'public_site:movie_detail' movie.pk %}">
+        <div class="movie-poster">
+          {% if movie.poster %}
+          <img src="{{ movie.poster.url }}" alt="{{ movie.title }}" loading="lazy">
+          {% else %}
+          <div class="movie-poster-placeholder"><span>{{ movie.title|first }}</span></div>
+          {% endif %}
+          <div class="movie-overlay">
+            <span class="play-btn">&#9654;</span>
+          </div>
+          <div class="movie-badge">{{ movie.views_count }} ko'rildi</div>
+        </div>
+        <div class="movie-info">
+          <h3 class="movie-title">{{ movie.title }}</h3>
+          <div class="movie-meta">
+            <span class="movie-year">{{ movie.release_year }}</span>
+            <span class="movie-rating">&#9733; {{ movie.rating|floatformat:1 }}</span>
+            <span class="movie-duration">{{ movie.duration }} daq</span>
+          </div>
+        </div>
+      </a>
+    </div>
+    {% empty %}
+    <p class="empty-msg">Hozircha filmlar yo'q</p>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- GENRES STRIP -->
+<section class="genres-strip">
+  <div class="genres-strip-inner">
+    <h2>Janrlar bo'yicha</h2>
+    <div class="genre-tags">
+      {% for genre in genres %}
+      <a href="{% url 'public_site:genre_movies' genre.slug %}" class="genre-tag">{{ genre.name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- LATEST -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title"><span class="line"></span> Yangi Filmlar</h2>
+  </div>
+  <div class="movie-grid">
+    {% for movie in latest %}
+    <div class="movie-card">
+      <a href="{% url 'public_site:movie_detail' movie.pk %}">
+        <div class="movie-poster">
+          {% if movie.poster %}
+          <img src="{{ movie.poster.url }}" alt="{{ movie.title }}" loading="lazy">
+          {% else %}
+          <div class="movie-poster-placeholder"><span>{{ movie.title|first }}</span></div>
+          {% endif %}
+          <div class="movie-overlay"><span class="play-btn">&#9654;</span></div>
+        </div>
+        <div class="movie-info">
+          <h3 class="movie-title">{{ movie.title }}</h3>
+          <div class="movie-meta">
+            <span class="movie-year">{{ movie.release_year }}</span>
+            <span class="movie-rating">&#9733; {{ movie.rating|floatformat:1 }}</span>
+          </div>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- NEWS -->
+{% if latest_news %}
+<section class="section news-section">
+  <div class="section-header">
+    <h2 class="section-title"><span class="line"></span> Rasmiy Yangiliklar</h2>
+    <a href="{% url 'public_site:news_list' %}" class="see-all">Barchasi &rarr;</a>
+  </div>
+  <div class="news-grid">
+    {% for item in latest_news %}
+    <a href="{% url 'public_site:news_detail' item.pk %}" class="news-card">
+      {% if item.thumbnail %}
+      <img src="{{ item.thumbnail.url }}" alt="{{ item.title }}" class="news-thumb">
+      {% else %}
+      <div class="news-thumb-placeholder"></div>
+      {% endif %}
+      <div class="news-content">
+        <p class="news-date">{{ item.created_at|date:"d.m.Y" }}</p>
+        <h3>{{ item.title }}</h3>
+        <p class="news-excerpt">{{ item.content|truncatewords:20 }}</p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if bottom_ad %}
+<div class="ad-banner" onclick="trackAdClick({{ bottom_ad.id }})">
+  <a href="{{ bottom_ad.redirect_url }}" target="_blank" rel="noopener">
+    <img src="{{ bottom_ad.image.url }}" alt="{{ bottom_ad.title }}" class="ad-image">
+  </a>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function trackAdClick(adId) {
+  fetch('/analytics/ad-click/' + adId + '/', {method: 'POST', headers: {'X-CSRFToken': '{{ csrf_token }}'}});
+}
+</script>
+{% endblock %}

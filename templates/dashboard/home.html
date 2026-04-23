@@ -1,0 +1,120 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Dashboard — KinoFond{% endblock %}
+{% block nav_home %}active{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- STAT CARDS -->
+<div class="stat-cards">
+  <div class="stat-card blue">
+    <div class="stat-icon">&#9654;</div>
+    <div class="stat-info">
+      <p class="stat-label">Jami Filmlar</p>
+      <p class="stat-value">{{ total_movies }}</p>
+    </div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon">&#9936;</div>
+    <div class="stat-info">
+      <p class="stat-label">Foydalanuvchilar</p>
+      <p class="stat-value">{{ total_users }}</p>
+    </div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-icon">&#9632;</div>
+    <div class="stat-info">
+      <p class="stat-label">Jami Ko'rishlar</p>
+      <p class="stat-value">{{ total_views }}</p>
+    </div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-icon">&#9997;</div>
+    <div class="stat-info">
+      <p class="stat-label">Yangiliklar</p>
+      <p class="stat-value">{{ total_news }}</p>
+    </div>
+  </div>
+</div>
+
+<!-- CHARTS + TABLE -->
+<div class="dash-grid-2">
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h3>Kunlik Ko'rishlar (14 kun)</h3>
+    </div>
+    <canvas id="viewsChart" height="100"></canvas>
+  </div>
+  <div class="dash-card">
+    <div class="dash-card-header">
+      <h3>Top Filmlar</h3>
+      <a href="{% url 'dashboard:movie_list' %}" class="dash-link">Barchasi</a>
+    </div>
+    <table class="dash-table">
+      <thead><tr><th>Film</th><th>Ko'rishlar</th><th>Reyting</th></tr></thead>
+      <tbody>
+        {% for movie in top_movies %}
+        <tr>
+          <td><a href="{% url 'dashboard:movie_edit' movie.pk %}">{{ movie.title|truncatechars:30 }}</a></td>
+          <td>{{ movie.views_count }}</td>
+          <td>&#9733; {{ movie.rating|floatformat:1 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="dash-card">
+  <div class="dash-card-header">
+    <h3>Yangi Foydalanuvchilar</h3>
+    <a href="{% url 'dashboard:user_list' %}" class="dash-link">Barchasi</a>
+  </div>
+  <table class="dash-table">
+    <thead><tr><th>Foydalanuvchi</th><th>Email</th><th>Rol</th><th>Qo'shildi</th></tr></thead>
+    <tbody>
+      {% for u in recent_users %}
+      <tr>
+        <td>{{ u.username }}</td>
+        <td>{{ u.email }}</td>
+        <td><span class="badge badge-{{ u.role }}">{{ u.role }}</span></td>
+        <td>{{ u.date_joined|date:"d.m.Y" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const ctx = document.getElementById('viewsChart').getContext('2d');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: {{ chart_labels|safe }},
+    datasets: [{
+      label: "Ko'rishlar",
+      data: {{ chart_data|safe }},
+      borderColor: '#e50914',
+      backgroundColor: 'rgba(229,9,20,0.1)',
+      tension: 0.4,
+      fill: true,
+      pointBackgroundColor: '#e50914',
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#ccc' } } },
+    scales: {
+      x: { ticks: { color: '#888' }, grid: { color: '#333' } },
+      y: { ticks: { color: '#888' }, grid: { color: '#333' } }
+    }
+  }
+});
+</script>
+{% endblock %}
